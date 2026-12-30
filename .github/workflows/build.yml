@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mine
+      - name: Build
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh
+          git clone --depth 1 --branch v2.6.1 https://github.com/78/xiaozhi-esp32 xz
+          cd xz
+          python ../mine/add_board.py
+          python scripts/build.py xiao-gapin-pgt --language id-ID --wake-word disabled
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-gapin
+          path: xz/build/merged-binary.bin
